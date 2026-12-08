@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAMBAH ALAT</title>
+    <link rel="stylesheet" href="output.css" />
+  </head>
+
+  <body class="bg-slate-100 text-slate-800">
+    <header
+      class="min-h-16 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3"
+    >
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">UJIAN ALAT</h1>
+    </header>
+
+    <div class="flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+      <!-- SIDEBAR -->
+      <aside
+        class="w-full lg:w-60 bg-slate-900 text-white border-r border-slate-700 shrink-0"
+      >
+        <nav class="flex lg:block overflow-x-auto lg:py-4">
+
+          <a
+            href="dk.html"
+            class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            DATA KATEGORI
+          </a>
+          <a
+            href="da.html"
+            class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            DATA ALAT
+          </a>
+          <a
+            href="ta.html"
+            class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-semibold py-4 px-3 bg-slate-700 border-l-0 lg:border-l-4 border-white"
+          >
+            TAMBAH ALAT
+          </a>
+          <a
+            href="p.html"
+            class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            PEMINJAMAN
+          </a>
+          <a
+            href="tp.html"
+            class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            TAMBAH PEMINJAMAN
+          </a>
+        </nav>
+      </aside>
+
+      <!-- KONTEN UTAMA -->
+      <main class="flex-1 p-4 sm:p-6">
+        <div
+          id="form-box"
+          class="w-full bg-slate-50 border border-slate-200 p-4 mb-6 rounded"
+        >
+          <h3 class="font-bold mb-3">Tambah Alat</h3>
+
+          <div id="message-area" class="mb-3"></div>
+
+          <form id="form-alat" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- DROPDOWN KATEGORI (Di dalam Form) -->
+            <div class="sm:col-span-2">
+              <label
+                class="block text-sm font-medium text-slate-500 mb-1"
+                for="id_kategori"
+                >Kategori</label
+              >
+              <select
+                id="id_kategori"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+              >
+                <option value="" disabled selected>
+                  -- Memuat Kategori... --
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-500 mb-1" for="NAMA_ALAT"
+                >NAMA ALAT</label
+              >
+              <input
+                id="NAMA_ALAT"
+                required
+                type="text"
+                placeholder="NAMA ALAT"
+                class="w-full border px-3 py-2 rounded text-sm bg-white"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-500 mb-1" for="KONDISI"
+                >KONDISI</label
+              >
+              <input
+                id="KONDISI"
+                required
+                type="text"
+                placeholder="KONDISI"
+                class="w-full border px-3 py-2 rounded text-sm bg-white"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-500 mb-1" for="STOK"
+                >STOK</label
+              >
+              <input
+                id="STOK"
+                type="number"
+                required
+                min="0"
+                placeholder="STOK"
+                class="w-full border px-3 py-2 rounded text-sm bg-white"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-500 mb-1" for="LOKASI"
+                >LOKASI</label
+              >
+              <input
+                id="LOKASI"
+                required
+                type="text"
+                placeholder="LOKASI"
+                class="w-full border px-3 py-2 rounded text-sm bg-white"
+              />
+            </div>
+
+            <div class="sm:col-span-2 flex gap-3">
+              <button
+                type="submit"
+                class="bg-slate-900 text-white px-4 py-2 rounded text-sm hover:bg-slate-800 transition"
+              >
+                Tambah
+              </button>
+              <button
+                type="button"
+                onclick="tutupForm()"
+                class="border px-4 py-2 rounded text-sm hover:bg-slate-100 transition"
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:3000/api";
+
+      // 2. Fungsi memuat dropdown kategori dari database
+      async function loadKategori() {
+        const categorySelect = document.getElementById("id_kategori");
+        try {
+          const response = await fetch(`${API_BASE}/kategori_alat`);
+          if (!response.ok) throw new Error("Gagal mengambil kategori");
+
+          const result = await response.json();
+          const listKategori = Array.isArray(result)
+            ? result
+            : result.data || [];
+
+          categorySelect.innerHTML =
+            '<option value="" disabled selected>-- Pilih Kategori --</option>';
+
+          listKategori.forEach((kategori) => {
+            const option = document.createElement("option");
+            option.value = kategori.id_kategori;
+            option.textContent = kategori.nama_kategori;
+            categorySelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error(error);
+          categorySelect.innerHTML =
+            '<option value="" disabled selected>Gagal memuat kategori</option>';
+        }
+      }
+
+      // 3. Jalankan kedua fungsi otomatis saat web pertama kali dibuka
+      document.addEventListener("DOMContentLoaded", () => {
+        loadKategori();
+      });
+      
+      function tutupForm() {
+        const formAlat = document.getElementById("form-alat");
+        formAlat.reset();
+        window.location.href = "da.html";
+      }
+
+      // 4. Logika Simpan Data Form
+      const formAlat = document.getElementById("form-alat");
+      const messageArea = document.getElementById("message-area");
+
+      formAlat.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const dataAlat = {
+          id_kategori: Number(document.getElementById("id_kategori").value),
+          nama_alat: document.getElementById("NAMA_ALAT").value.trim(),
+          kondisi: document.getElementById("KONDISI").value.trim(),
+          stok: Number(document.getElementById("STOK").value),
+          lokasi: document.getElementById("LOKASI").value.trim(),
+        };
+
+        if (!dataAlat.id_kategori) {
+          alert("Pilih kategori terlebih dahulu!");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/alat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dataAlat),
+          });
+
+          const result = await response.json().catch(() => ({}));
+
+          if (response.ok) {
+            messageArea.innerHTML = `<p class="text-green-700 bg-green-50 border border-green-200 px-3 py-2 rounded text-sm font-semibold">Berhasil: ${result.message || "Data alat tersimpan"}</p>`;
+            formAlat.reset();
+
+            setTimeout(() => {
+              messageArea.innerHTML = "";
+            }, 2000);
+          } else {
+            messageArea.innerHTML = `<p class="text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded text-sm font-semibold">Gagal: ${result.message || "Terjadi kesalahan pada server"}</p>`;
+          }
+        } catch (error) {
+          console.error(error);
+          messageArea.innerHTML = `<p class="text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded text-sm font-semibold">Koneksi gagal. Pastikan backend aktif dan CORS sudah diizinkan.</p>`;
+        }
+      });
+    </script>
+  </body>
+</html>

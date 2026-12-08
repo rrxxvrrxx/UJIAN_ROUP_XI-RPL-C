@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEMINJAMAN</title>
+    <link rel="stylesheet" href="output.css"> 
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<header class="min-h-16 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
+
+    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">
+        UJIAN ALAT
+    </h1>
+
+</header>
+
+<div class="flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full lg:w-60 bg-slate-900 text-white border-r border-slate-700 shrink-0">
+
+        <nav class="flex lg:block overflow-x-auto lg:py-4">
+
+            <a href="dk.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                DATA KATEGORI
+            </a>
+
+            <a href="da.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                DATA ALAT
+            </a>
+
+            <a href="ta.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                TAMBAH ALAT
+            </a>
+
+            <a href="p.html"
+             class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-semibold py-4 px-3 bg-slate-700 border-l-0 lg:border-l-4 border-white">
+                PEMINJAMAN
+            </a>
+
+            <a href="tp.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                TAMBAH PEMINJAMAN
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <section class="w-full border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm rounded-sm">
+        <div class="w-full flex justify-center p-6">
+
+            <table class="w-full text-center border-collapse">
+                <thead>
+                    <tr class="bg-slate-900 text-white text-xs uppercase">
+                        <th class="p-3">ID PEMINJAMAN</th>
+                       
+                        <th class="p-3">NAMA PEMINJAM</th>
+                         <th class="p-3">NAMA ALAT</th>
+                        <th class="p-3">KELAS</th>
+                        <th class="p-3">TANGGAL PINJAM</th>
+                        <th class="p-3">TANGGAL KEMBALI</th>
+                        <th class="p-3">JUMLAH</th>
+                        <th class="p-3">STATUS</th>
+                        <th class="p-3">AKSI</th>
+                    </tr>
+                </thead>
+                <tbody id="peminjaman-list" class="divide-y divide-slate-200 text-sm"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div id="modalEdit" style="display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background-color: #ffffff; width: 100%; max-width: 440px; padding: 24px; border-radius: 4px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); text-align: left;">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Edit Peminjaman</h2>
+        <form id="formEdit" class="space-y-3 text-sm">
+            <input type="hidden" id="edit_id_peminjaman">
+            <div>
+                <label class="block font-medium mb-1">Nama Alat</label>
+                
+                <select id="edit_id_alat" required class="w-full border border-slate-300 p-2 rounded-sm bg-white">
+                    <option value="">-- Pilih Alat --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Nama Peminjam</label>
+                <input type="text" id="edit_nama_peminjam" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Kelas</label>
+                <input type="text" id="edit_kelas" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Tanggal Pinjam</label>
+                <input type="date" id="edit_tanggal_pinjam" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Tanggal Kembali</label>
+                <input type="date" id="edit_tanggal_kembali" class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Jumlah</label>
+                <input type="number" id="edit_jumlah" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Status</label>
+                <!-- [DIUBAH: dari <input type="text"> menjadi <select> dengan 3 pilihan] -->
+                <select id="edit_status" required class="w-full border border-slate-300 p-2 rounded-sm bg-white">
+                    <option value="Dipinjam">Dipinjam</option>
+                    <option value="Dikembalikan">Dikembalikan</option>
+                    <option value="Terlambat">Terlambat</option>
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px;">
+                <button type="button" onclick="tutupModalEdit()" style="background-color: #e2e8f0; color: #1e293b; padding: 8px 16px; border-radius: 4px;">Batal</button>
+                <button type="submit" style="background-color: #0f172a; color: #ffffff; padding: 8px 16px; border-radius: 4px;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modalHapus" style="display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background-color: #ffffff; width: 100%; max-width: 380px; padding: 24px; border-radius: 4px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); text-align: left;">
+        <h2 class="text-lg font-bold text-slate-900 mb-2">Hapus Peminjaman</h2>
+        <p id="teksHapus" class="text-sm text-slate-600 mb-5">Yakin ingin menghapus data ini?</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;" class="text-sm">
+            <button type="button" onclick="tutupModalHapus()" style="background-color: #e2e8f0; color: #1e293b; padding: 8px 16px; border-radius: 4px;">Batal</button>
+            <button type="button" id="btnKonfirmasiHapus" style="background-color: #dc2626; color: #ffffff; padding: 8px 16px; border-radius: 4px;" class="bg-red-600 hover:bg-red-700 text-white">Hapus</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_PEMINJAMAN = 'http://localhost:3000/api/peminjaman';
+const API_ALAT = 'http://localhost:3000/api/alat'; 
+
+let listPeminjaman = [];
+let listAlat = []; 
+let alatMap = {}; 
+let idHapusDipilih = null;
+
+function esc(t) {
+    return String(t == null ? "" : t)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function formatTglInput(tgl) {
+    if (!tgl) return "";
+    return String(tgl).slice(0, 10);
+}
+
+function formatTglKembali(item) {
+    const status = String(item.status || "").toLowerCase();
+    if (status.includes("dipinjam") || !item.tanggal_kembali) {
+        return "-";
+    }
+    return formatTglInput(item.tanggal_kembali);
+}
+
+
+function getNamaAlat(idAlat) {
+    if (idAlat == null || idAlat === "") return "-";
+    return alatMap[String(idAlat)] || String(idAlat);
+}
+
+
+function isiDropdownAlat(selectedId = "") {
+    const selectAlat = document.getElementById("edit_id_alat");
+    const options = [`<option value="">-- Pilih Alat --</option>`];
+    const targetStr = String(selectedId ?? "");
+    let ditemukan = false;
+
+    for (const alat of listAlat) {
+        const id = alat.id_alat ?? alat.id;
+        const nama = alat.nama_alat ?? alat.nama ?? `Alat #${id}`;
+        const isSelected = String(id) === targetStr;
+        if (isSelected) ditemukan = true;
+        options.push(`<option value="${esc(id)}" ${isSelected ? "selected" : ""}>${esc(nama)}</option>`);
+    }
+
+    if (targetStr && !ditemukan) {
+        options.push(`<option value="${esc(targetStr)}" selected>${esc(getNamaAlat(targetStr))}</option>`);
+    }
+
+    selectAlat.innerHTML = options.join("");
+}
+
+
+function isiDropdownStatus(selectedStatus = "Dipinjam") {
+    const selectStatus = document.getElementById("edit_status");
+    const opsiStandar = ["Dipinjam", "Dikembalikan", "Terlambat"];
+    const nilaiSaatIni = String(selectedStatus || "Dipinjam").trim();
+
+    const semuaOpsi = [...opsiStandar];
+    if (nilaiSaatIni && !semuaOpsi.some(o => o.toLowerCase() === nilaiSaatIni.toLowerCase())) {
+        semuaOpsi.push(nilaiSaatIni);
+    }
+
+    selectStatus.innerHTML = semuaOpsi.map(opsi => {
+        const isSelected = opsi.toLowerCase() === nilaiSaatIni.toLowerCase();
+        return `<option value="${esc(opsi)}" ${isSelected ? "selected" : ""}>${esc(opsi)}</option>`;
+    }).join("");
+}
+
+function tampilPeminjaman() {
+
+    const tabel = document.getElementById("peminjaman-list");
+
+    if (listPeminjaman.length === 0) {
+        tabel.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">Belum ada Peminjaman.</td></tr>`;
+        return;
+    }
+
+    tabel.innerHTML = listPeminjaman.map((k, i) => `
+        <tr class="hover:bg-slate-50">
+            <td class="p-3">${esc(k.id_peminjaman)}</td>
+            
+            <td class="p-3 font-semibold text-slate-900">${esc(k.nama_peminjam)}</td>
+            <td class="p-3">${esc(getNamaAlat(k.id_alat))}</td>
+            <td class="p-3 font-semimedium text-slate-900">${esc(k.kelas)}</td>
+            <td class="p-3 font-semimedium text-slate-900">${esc(formatTglInput(k.tanggal_pinjam))}</td>
+            <td class="p-3 font-semimedium text-slate-900">${esc(formatTglKembali(k))}</td>
+            <td class="p-3 font-semimedium text-slate-900">${esc(k.jumlah)}</td>
+            <td class="p-3 font-semimedium text-slate-900">${esc(k.status)}</td>
+            <td class="p-3">
+                <div style="display: flex; justify-content: center; gap: 8px;">
+                    <!-- [TOMBOL EDIT] -->
+                    <button onclick="bukaEdit(${i})" style="background-color: #0f172a; color: #ffffff; padding: 4px 12px; border-radius: 4px;" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">
+                        Edit
+                    </button>
+                    <!-- [TOMBOL HAPUS] -->
+                    <button onclick="bukaHapus(${i})" style="background-color: #dc2626; color: #ffffff; padding: 4px 12px; border-radius: 4px;" class="bg-red-600 hover:bg-red-700 text-white text-xs font-medium transition">
+                        Hapus
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+
+}
+
+
+async function loadAlat() {
+    try {
+        const res = await fetch(API_ALAT);
+        const data = await res.json();
+        listAlat = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+        alatMap = {};
+        for (const alat of listAlat) {
+            const id = alat.id_alat ?? alat.id;
+            const nama = alat.nama_alat ?? alat.nama;
+            if (id != null) {
+                alatMap[String(id)] = nama ?? String(id);
+            }
+        }
+        isiDropdownAlat(document.getElementById("edit_id_alat").value);
+    } catch (err) {
+        console.error("Error load Alat", err);
+    }
+}
+
+async function loadPeminjaman() {
+
+    try {
+        const res = await fetch(API_PEMINJAMAN);
+        const data = await res.json();
+        listPeminjaman = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []); // [DIUBAH: dukung array langsung maupun { data: [...] }]
+    } catch (err) {
+        console.error("Error load Peminjaman", err);
+    }
+
+    tampilPeminjaman();
+
+}
+
+
+async function initHalaman() {
+    await loadAlat();
+    await loadPeminjaman();
+}
+
+// EDIT
+function bukaEdit(index) {
+    const item = listPeminjaman[index];
+    const isDipinjam = String(item.status || "").toLowerCase().includes("dipinjam");
+    document.getElementById("edit_id_peminjaman").value = item.id_peminjaman;
+    isiDropdownAlat(item.id_alat); 
+    document.getElementById("edit_nama_peminjam").value = item.nama_peminjam;
+    document.getElementById("edit_kelas").value = item.kelas;
+    document.getElementById("edit_tanggal_pinjam").value = formatTglInput(item.tanggal_pinjam);
+    document.getElementById("edit_tanggal_kembali").value = isDipinjam ? "" : formatTglInput(item.tanggal_kembali);
+    document.getElementById("edit_jumlah").value = item.jumlah;
+    isiDropdownStatus(item.status); 
+    document.getElementById("modalEdit").style.display = "flex";
+}
+
+function tutupModalEdit() {
+    document.getElementById("modalEdit").style.display = "none";
+}
+
+document.getElementById("formEdit").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const id = document.getElementById("edit_id_peminjaman").value;
+    const tglKembali = document.getElementById("edit_tanggal_kembali").value;
+    const payload = {
+        id_alat: document.getElementById("edit_id_alat").value,
+        nama_peminjam: document.getElementById("edit_nama_peminjam").value,
+        kelas: document.getElementById("edit_kelas").value,
+        tanggal_pinjam: document.getElementById("edit_tanggal_pinjam").value,
+        tanggal_kembali: tglKembali || null,
+        jumlah: document.getElementById("edit_jumlah").value,
+        status: document.getElementById("edit_status").value
+    };
+
+    try {
+        const res = await fetch(`${API_PEMINJAMAN}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            tutupModalEdit();
+            loadPeminjaman();
+        } else {
+            alert("Gagal mengupdate data peminjaman.");
+        }
+    } catch (err) {
+        console.error("Error edit peminjaman", err);
+    }
+});
+
+// DELETE
+function bukaHapus(index) {
+    const item = listPeminjaman[index];
+    idHapusDipilih = item.id_peminjaman;
+    document.getElementById("teksHapus").textContent = `Yakin ingin menghapus peminjaman atas nama "${item.nama_peminjam}"?`;
+    document.getElementById("modalHapus").style.display = "flex";
+}
+
+function tutupModalHapus() {
+    idHapusDipilih = null;
+    document.getElementById("modalHapus").style.display = "none";
+}
+
+document.getElementById("btnKonfirmasiHapus").addEventListener("click", async function() {
+    if (!idHapusDipilih) return;
+
+    try {
+        const res = await fetch(`${API_PEMINJAMAN}/${idHapusDipilih}`, {
+            method: "DELETE"
+        });
+
+        if (res.ok) {
+            tutupModalHapus();
+            loadPeminjaman();
+        } else {
+            alert("Gagal menghapus data peminjaman.");
+        }
+    } catch (err) {
+        console.error("Error hapus peminjaman", err);
+    }
+});
+
+initHalaman(); 
+</script>
+
+</body>
+</html>

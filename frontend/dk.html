@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DATA KATEGORI</title>
+    <link rel="stylesheet" href="output.css"
+
+</head>
+<body>
+    <header class="min-h-16 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3">
+
+    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">
+        UJIAN ALAT
+    </h1>
+
+</header>
+
+<div class="flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full lg:w-60 bg-slate-900 text-white border-r border-slate-700 shrink-0">
+
+        <nav class="flex lg:block overflow-x-auto lg:py-4">
+
+
+            <a href="dk.html"
+              class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-semibold py-4 px-3 bg-slate-700 border-l-0 lg:border-l-4 border-white">
+                DATA KATEGORI
+            </a>
+
+            <a href="da.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                DATA ALAT
+            </a>
+
+            <a href="ta.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                TAMBAH ALAT
+            </a>
+
+            <a href="p.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                PEMINJAMAN
+            </a>
+
+            <a href="tp.html"
+               class="min-w-[120px] lg:w-full block text-center text-xs sm:text-sm font-medium py-4 px-3 text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                TAMBAH PEMINJAMAN
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <section class="w-full border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm rounded-sm">
+    <!-- TABEL PRODUK -->
+            <div class="w-full flex justify-center p-6">
+
+                
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-xs uppercase">
+                            <th class="p-3">ID KATEGORI</th>
+                            <th class="p-3">NAMA KATEGORI</th>
+                            <th class="p-3">DESKRIPSI</th>
+                            <th class="p-3">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kategori-list" class="divide-y divide-slate-200 text-sm"></tbody>
+                </table>
+            </div>
+</div>
+</section>
+
+
+<div id="modalEdit" style="display: none; position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 50; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background-color: #ffffff; width: 100%; max-width: 440px; padding: 24px; border-radius: 4px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); text-align: left;">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Edit Kategori</h2>
+        <form id="formEdit" class="space-y-3 text-sm">
+            <input type="hidden" id="edit_id_kategori">
+            <div>
+                <label class="block font-medium mb-1">Nama Kategori</label>
+                <input type="text" id="edit_nama_kategori" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div>
+                <label class="block font-medium mb-1">Deskripsi</label>
+                <input type="text" id="edit_deskripsi" required class="w-full border border-slate-300 p-2 rounded-sm">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px;">
+                <button type="button" onclick="tutupModalEdit()" style="background-color: #e2e8f0; color: #1e293b; padding: 8px 16px; border-radius: 4px;">Batal</button>
+                <button type="submit" style="background-color: #0f172a; color: #ffffff; padding: 8px 16px; border-radius: 4px;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+const API_KATEGORI = 'http://localhost:3000/api/kategori_alat';
+let listKategori = [];
+
+// 1. Fungsi memuat daftar produk ke dalam tabel
+async function loadKategori() {
+    try {
+        const response = await fetch(API_KATEGORI);
+        const result = await response.json();
+        console.log(result);
+        listKategori = Array.isArray(result) ? result : [];
+        const kategoriList = document.getElementById('kategori-list');
+        
+        kategoriList.innerHTML = '';
+        if (listKategori.length > 0) {
+            let no = 1;
+            listKategori.forEach((kategori, i) => {
+                
+                const row = `
+                <tr class="hover:bg-gray-50 transition-colors">
+                
+                <td class="py-4 px-6 text-gray-900">${kategori.id_kategori}</td>
+                <td class="py-4 px-6 font-medium text-gray-900">${kategori.nama_kategori}</td>
+                <td class="py-4 px-6 text-gray-900">${kategori.deskripsi}</td>
+                <td class="py-4 px-6">
+                    <div style="display: flex; justify-content: center; gap: 8px;">
+                        <!-- [TOMBOL EDIT] -->
+                        <button onclick="bukaEdit(${i})" style="background-color: #0f172a; color: #ffffff; padding: 4px 12px; border-radius: 4px;" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">
+                            Edit
+                        </button>
+                    </div>
+                </td>
+                
+                </tr>`;
+                kategoriList.innerHTML += row;
+            });
+        } else {
+            kategoriList.innerHTML = `
+            <tr>
+                <td colspan="4" class="py-4 px-6 text-center text-gray-500">Belum ada produk yang ditambahkan.</td>
+            </tr>`;
+}
+} catch (error) {
+console.error('Gagal mengambil data produk:', error);
+document.getElementById('kategori-list').innerHTML = `
+<tr><td colspan="4" class="py-4 px-6 text-center text-red-
+500">Gagal memuat data produk. Pastikan server aktif.</td>
+
+</tr>`;
+}
+}
+
+// EDIT
+function bukaEdit(index) {
+    const item = listKategori[index];
+    document.getElementById("edit_id_kategori").value = item.id_kategori;
+    document.getElementById("edit_nama_kategori").value = item.nama_kategori;
+    document.getElementById("edit_deskripsi").value = item.deskripsi;
+    document.getElementById("modalEdit").style.display = "flex";
+}
+
+function tutupModalEdit() {
+    document.getElementById("modalEdit").style.display = "none";
+}
+
+document.getElementById("formEdit").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const id = document.getElementById("edit_id_kategori").value;
+    const payload = {
+        nama_kategori: document.getElementById("edit_nama_kategori").value,
+        deskripsi: document.getElementById("edit_deskripsi").value
+    };
+
+    try {
+        const res = await fetch(`${API_KATEGORI}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            tutupModalEdit();
+            loadKategori();
+        } else {
+            alert("Gagal mengupdate data kategori.");
+        }
+    } catch (err) {
+        console.error("Error edit kategori", err);
+    }
+});
+
+// 3. Jalankan kedua fungsi otomatis saat web pertama kali dibuka
+document.addEventListener('DOMContentLoaded', () => {
+loadKategori();
+});
+
+
+    </script>
+
+</body>
+</html>
